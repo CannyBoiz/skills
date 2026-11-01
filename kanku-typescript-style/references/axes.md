@@ -1,6 +1,6 @@
 # Axes, vocabulary and where the style stands
 
-*Version 7 · November 2026 · derived from my first Hono app (the ez-dk-citizen backend)*
+*Version 8 · November 2026 · derived from my first Hono app (the ez-dk-citizen backend)*
 
 Background for `SKILL.md`: the vocabulary, the five axes TS codebases differ along, where this style sits on each, and every rule's Spring/.NET root. Read it to explain why code is shaped this way; the rules themselves live in `SKILL.md`.
 
@@ -144,11 +144,8 @@ The two PURIST rules share one theme: **let TypeScript's type system carry more 
 ## Maintaining this skill
 
 - When I break a rule on purpose, I note why next to the rule. When a rule changes, I bump the version at the top of this file.
-- Test changes with realistic prompts, then check each result against R1 to R19. Each result also ends with an "Updates available" section, or says why the update check didn't run:
+- Test changes with realistic prompts, then check each result against R1 to R19:
   - "Add a route to delete a Draft Lesson, returning 409 if it isn't a Draft."
   - "Add a data module operation that renames a Source, with not-found and URL-conflict cases."
   - "Here's an Express handler from a tutorial; rewrite it in my style."
-  - "Add date-fns to the data package."
-  - "`pnpm install` fails because a release is younger than `minimumReleaseAge`; fix it."
-  - "Set up automatic dependency updates for this repo." Expected: a bot chosen by the criteria in `tooling.md`, and alerts only in a repo with no CI.
 - The recipe should describe how I actually write TypeScript, not how I once planned to.
