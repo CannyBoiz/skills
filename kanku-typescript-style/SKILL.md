@@ -14,7 +14,7 @@ The skill covers server-side TypeScript and the workspace packages it uses: rout
 1. **Read the repo's conventions**: `AGENTS.md` / `CLAUDE.md`, ADRs, specs, and patterns the code applies consistently. A convention the repo has decided wins over any rule here; the rules fill what the repo leaves open. Where the repo and a rule differ, write the task in the repo's style, and end your report by proposing a migration ticket that converts the whole convention in one PR, unless the repo's tracker already has one. Each repo keeps one convention per concern.
 2. **Setting up a project, or touching dependencies**: read [references/tooling.md](references/tooling.md) first.
 3. **Write** by the rules below, copying the shapes in the canonical example.
-4. **Done** when every rule, R1 to R19, has been checked against the change, and each difference from a rule is either fixed or follows a named repo convention. Before finishing, check the change against [references/pitfalls.md](references/pitfalls.md), the traps agents fall into most often.
+4. **Done** when every rule, R1 to R19, has been checked against the change, and each difference from a rule is either fixed or follows a named repo convention. Before finishing, check the change against [references/pitfalls.md](references/pitfalls.md), the traps agents fall into most often. Then run the update check in [references/tooling.md](references/tooling.md) and end your report with its Updates available section.
 
 ## Rules
 

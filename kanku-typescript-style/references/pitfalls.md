@@ -17,3 +17,6 @@ Traps an agent is most likely to fall into, especially when copying examples fro
 | Check-then-insert for uniqueness | Let the constraint decide and translate `23505` (R12) |
 | An import or API from docs written for a different major version | Check the installed version first ([tooling.md](tooling.md)) |
 | A relative import ending in `.js`, or with no extension, copied from docs | Use `.ts` (R3). `.js` passes `tsc`, Vitest and the production build, and fails only under type stripping in dev |
+| Setting `minimumReleaseAge: 0`, or lowering it, to unblock an install | Exclude that one version in `minimumReleaseAgeExclude` instead ([tooling.md](tooling.md)) |
+| `pnpm audit --fix`, which adds the patched version to `minimumReleaseAgeExclude` with no comment | Add the comment the hotfix rule asks for: why the entry is there, and when to remove it ([tooling.md](tooling.md)) |
+| pnpm settings written to `.npmrc` | Put them in `pnpm-workspace.yaml`. Since pnpm 11, `.npmrc` keeps only auth, registry, TLS, proxy and `local-address` settings, and pnpm ignores any other setting there |
