@@ -144,7 +144,7 @@ The two PURIST rules share one theme: **let TypeScript's type system carry more 
 ## Maintaining this skill
 
 - When I break a rule on purpose, I note why next to the rule. When a rule changes, I bump the version at the top of this file.
-- Test changes with realistic prompts, then check each result against R1 to R19:
+- Test changes with realistic prompts, then check each result against R1 to R19. Run each prompt where its feature doesn't exist yet; ez-dk-citizen already has the first two:
   - "Add a route to delete a Draft Lesson, returning 409 if it isn't a Draft."
   - "Add a data module operation that renames a Source, with not-found and URL-conflict cases."
   - "Here's an Express handler from a tutorial; rewrite it in my style."

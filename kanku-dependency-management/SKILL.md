@@ -11,10 +11,18 @@ Which version of a dependency gets installed, how pnpm and its supply-chain sett
 
 ## Setting up a project
 
-1. Look up every version under the version policy; version numbers remembered from training are stale.
-2. Apply the defaults below.
-3. Install Matt Pocock's skills, if they're missing (`claude plugin install mattpocock-skills@claude-plugins-official`). Then ask me to run `/mattpocock-skills:setup-matt-pocock-skills`, which only I can invoke: it writes the `## Agent skills` section of `AGENTS.md`, naming the issue tracker and triage labels that the update check's tickets use.
-4. Set up an update bot that meets the criteria in "Choosing an update bot".
+1. Add the opt-in to the repo's `AGENTS.md`. It's the only trigger for the update check, since this skill otherwise loads only for dependency tasks:
+
+   ```md
+   ## Dependencies
+
+   Dependency work follows the `kanku-dependency-management` skill. At the end of every ticket, even if nothing changed, run its update check.
+   ```
+
+2. Look up every version under the version policy; version numbers remembered from training are stale.
+3. Apply the defaults below.
+4. Install Matt Pocock's skills, if they're missing (`claude plugin install mattpocock-skills@claude-plugins-official`). Then ask me to run `/mattpocock-skills:setup-matt-pocock-skills`, which only I can invoke: it writes the `## Agent skills` section of `AGENTS.md`, naming the issue tracker and triage labels that the update check's tickets use.
+5. Set up an update bot that meets the criteria in "Choosing an update bot".
 
 ## Version policy
 
@@ -32,8 +40,8 @@ Two exceptions:
 
 Never upgrade on your own. Check, report and ask.
 
-- **When.** At the end of every ticket, whatever it changed. If the registry can't be reached, the report says the check didn't run.
-- **What counts.** Stable releases only: the `latest` dist-tag, no `next`, `beta` or `rc`, and only once older than `minimumReleaseAge`. `pnpm outdated -r` already applies the gate: its Latest column shows the newest release older than it and hides younger ones. A new Node.js LTS line and a new pnpm release count too; `pnpm outdated` doesn't list them, so look them up and filter by age yourself (`npm view pnpm time`). Other container images, such as a database's, don't count: a database major means migrating data, and a bot with CI covers images. Also run `pnpm audit` at the workspace root, which checks every workspace package. Run it even when a bot sends alerts, since it works on any host.
+- **When.** At the end of every ticket, even if nothing changed. If the registry can't be reached, the report says the check didn't run.
+- **What counts.** Stable releases only: the `latest` dist-tag, no `next`, `beta` or `rc`, and only once older than `minimumReleaseAge`. `pnpm outdated -r` already applies the gate: its Latest column shows the newest release older than it and hides younger ones. A new Node.js LTS line and a new pnpm release count too. `pnpm outdated` doesn't list them, so look them up by tag, never by the newest version number: pnpm's release is `npm view pnpm dist-tags.latest`, and Node's LTS lines are the entries with an `lts` name in `https://nodejs.org/dist/index.json`. Then check the release is older than the gate: `npm view pnpm time` for pnpm, the entry's `date` for Node. Other container images, such as a database's, don't count: a database major means migrating data, and a bot with CI covers images. Also run `pnpm audit` at the workspace root, which checks every workspace package. Run it even when a bot sends alerts, since it works on any host.
 - **Blast radius**, for each update:
   - current → target version, and whether it's a patch, minor or major
   - the workspace packages that depend on it, and the files that import it
@@ -45,7 +53,7 @@ Never upgrade on your own. Check, report and ask.
 - **Depth.** For a patch or minor update, only read: release notes and grep. For a major, Node or pnpm, also try the upgrade in a throwaway git worktree: run the repo's type-check, test and build commands, report what broke ("7 type errors in 3 files, 2 failing tests"), then delete the worktree. When the update reaches the data package, run the integration tests too, since route tests use injected fakes (`kanku-typescript-style` R17) and never touch the ORM or driver. Otherwise the report says they weren't run.
 - **Report.** End the report with an "Updates available" section. Advisories come first, each pointing at the hotfix rule. Then each major, as its own entry with its own yes/no. Then all patch and minor updates as one short entry, with one combined blast radius and one yes/no. Then ask me directly.
 - **On yes.** The upgrade is its own commit, made after the ticket's work is committed and never mixed into its diff. It goes through "Check the installed major version" (`kanku-typescript-style`) first, and the type-check, tests and build must pass. If the ticket's work isn't committed yet, write the upgrade as a ticket with the AFK-ready triage label instead, carrying the blast radius.
-- **On no.** Write the declined upgrade as a ticket in the repo's issue tracker with the needs-triage label, carrying the blast radius. Never use the AFK-ready label, because an AFK agent would then upgrade without my yes. Use the ticket format of Matt Pocock's skills, which this format derives from (step 3 of "Setting up a project"): one file per ticket, with a `Status:` line from the repo's triage-label mapping. With no tracker, the report is enough. (In ez-dk-citizen this gives `.scratch/dependency-upgrades/issues/NN-<package>-<version>.md` with `Status: needs-triage`.)
+- **On no.** Write the declined upgrade as a ticket in the repo's issue tracker with the needs-triage label, carrying the blast radius. Never use the AFK-ready label, because an AFK agent would then upgrade without my yes. Use the ticket format of Matt Pocock's skills, which this format derives from (step 4 of "Setting up a project"): one file per ticket, with a `Status:` line from the repo's triage-label mapping. With no tracker, the report is enough. (In ez-dk-citizen this gives `.scratch/dependency-upgrades/issues/NN-<package>-<version>.md` with `Status: needs-triage`.)
 - **Already ticketed, or in a bot PR.** Later checks list an update that already has a ticket or an open bot PR ("Choosing an update bot") as one line with its link. When it's picked up, work out or refresh its blast radius first.
 
 ## Defaults
@@ -79,6 +87,8 @@ allowBuilds:
 - Writing `minimumReleaseAge` out isn't a no-op. pnpm's built-in default is lenient: when no version in range is old enough, it installs a too-young one and adds it to `minimumReleaseAgeExclude` itself. Set explicitly, the gate is strict and the install fails instead; `minimumReleaseAgeStrict` keeps it strict if that rule changes.
 - `allowBuilds` lists only the dependencies whose build scripts you've reviewed. With `strictDepBuilds`, an unlisted build script fails the install.
 - `blockExoticSubdeps` keeps git and tarball URLs out of transitive dependencies.
+- In an existing two-document lockfile, pnpm keeps its version record even after `pmOnFail: ignore` is set, and answers "Already up to date", even with `--fix-lockfile`. Delete the lockfile's first YAML document by hand, then check that `pnpm install --frozen-lockfile` passes and a normal install doesn't add the record back. Don't regenerate the lockfile instead: that changes resolved versions.
+- pnpm on your machine no longer switches itself to the pin, so keep it at the pinned version with `pnpm self-update <version>`, run outside any repo (inside one, it rewrites the pin). Do it again after each pnpm upgrade.
 - Since pnpm 11, pnpm reads its settings from `pnpm-workspace.yaml` or the global `config.yaml`, not from `.npmrc` ("Pitfalls").
 
 ## Choosing an update bot
