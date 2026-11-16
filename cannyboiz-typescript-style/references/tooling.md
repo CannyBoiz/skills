@@ -9,16 +9,16 @@ Read this when setting up a project. In an existing repo, its tooling is a conve
    ```md
    ## TypeScript style
 
-   Server-side TypeScript follows the `kanku-typescript-style` skill.
+   Server-side TypeScript follows the `cannyboiz-typescript-style` skill.
    ```
 
-2. Add dependencies and set up pnpm with the `kanku-dependency-management` skill.
+2. Add dependencies and set up pnpm with the `cannyboiz-dependency-management` skill.
 3. Apply the defaults below.
-4. Install the official Hono skill alongside this one, if it's missing (`gh skill install honojs/skills hono --agent claude-code --scope user`). The "Other skills" paragraph in `SKILL.md` says how the two split responsibilities.
+4. Install the official Hono skill alongside this one, if it's missing (`claude plugin install hono --marketplace honojs/skills`). The "Other skills" paragraph in `SKILL.md` says how the two split responsibilities.
 
 ## Version policy
 
-Versions are chosen, pinned and upgraded by the `kanku-dependency-management` skill.
+Versions are chosen, pinned and upgraded by the `cannyboiz-dependency-management` skill.
 
 - **Check the installed major version** before using version-specific APIs, or before following docs and other skills, which may describe a newer major than the project uses. For example, Hono v5 moves the runtime adapters out of `hono` (`hono/bun` becomes `@hono/bun`), so `hono/<runtime>` imports exist only on v4.
 
@@ -30,7 +30,7 @@ Look up current documentation instead of relying on memory. For Hono, fetch the 
 
 | Concern | Default | Notes |
 |---|---|---|
-| Package manager | pnpm workspaces, one root lockfile | Add a task runner only when plain `pnpm --filter` scripts are outgrown. The pnpm version, supply-chain settings and updates follow the `kanku-dependency-management` skill |
+| Package manager | pnpm workspaces, one root lockfile | Add a task runner only when plain `pnpm --filter` scripts are outgrown. The pnpm version, supply-chain settings and updates follow the `cannyboiz-dependency-management` skill |
 | Module system | ESM only (`"type": "module"`) | |
 | TypeScript config | The snippet below | |
 | Running TS in development | Node's type stripping, e.g. `node --watch src/index.ts` | No `tsx`. Needs erasable syntax (R2), `.ts` relative imports (R3), and no tsconfig `paths`, since Node ignores tsconfig. Use relative imports; a workspace package is for a real boundary (R5, R6), not for a shorter path. package.json `imports` won't work either, because `rewriteRelativeImportExtensions` leaves their `.ts` in the `tsc` output |
@@ -117,5 +117,5 @@ This is guidance for choosing the stack at project start; the skill sets no rule
 2. decide what to show from the Problem Details `code`, never by parsing the English `detail` (R11);
 3. run its tests on Vitest with a user-centred testing library.
 
-React with Vite meets all three. A frontend that type-checks the contracts package's source sets `allowImportingTsExtensions`, which requires `noEmit`; the `create-vite` react-ts template sets both. When a framework's tooling depends on TypeScript's API, the TypeScript exception in `kanku-dependency-management` applies.
+React with Vite meets all three. A frontend that type-checks the contracts package's source sets `allowImportingTsExtensions`, which requires `noEmit`; the `create-vite` react-ts template sets both. When a framework's tooling depends on TypeScript's API, the TypeScript exception in `cannyboiz-dependency-management` applies.
 
