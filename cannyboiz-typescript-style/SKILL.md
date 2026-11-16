@@ -1,9 +1,9 @@
 ---
-name: kanku-typescript-style
-description: Kanku's style for server-side TypeScript: factory modules wired in one composition root, expected failures returned as Outcomes and mapped to RFC 9457 Problem Details, Zod contracts with no casts, security middleware at the edge, and HTTP-boundary tests with strict injected fakes. Use when the repo's AGENTS.md or CLAUDE.md names kanku-typescript-style, when starting a new TypeScript backend, or when the user asks for their style.
+name: cannyboiz-typescript-style
+description: CannyBoiz's style for server-side TypeScript: factory modules wired in one composition root, expected failures returned as Outcomes and mapped to RFC 9457 Problem Details, Zod contracts with no casts, security middleware at the edge, and HTTP-boundary tests with strict injected fakes. Use when the repo's AGENTS.md or CLAUDE.md names cannyboiz-typescript-style, when starting a new TypeScript backend, or when the user asks for their style.
 ---
 
-# Kanku TypeScript style
+# CannyBoiz TypeScript style
 
 Ports and adapters, written with functions instead of classes. The rules keep the Spring/.NET discipline of explicit boundaries, explicit dependencies and stable contracts, in TypeScript a mainstream TS developer reads without friction. Each rule is labelled **KEEP** (a Spring/.NET habit that translates well, written in TS idiom) or **PURIST** (the idiomatic TS way, chosen over a C#/Java instinct).
 
@@ -12,7 +12,7 @@ The skill covers server-side TypeScript and the workspace packages it uses: rout
 ## Steps
 
 1. **Read the repo's conventions**: `AGENTS.md` / `CLAUDE.md`, ADRs, specs, and patterns the code applies consistently. A convention the repo has decided wins over any rule here; the rules fill what the repo leaves open. Where the repo and a rule differ, write the task in the repo's style, and end your report by proposing a migration ticket that converts the whole convention in one PR, unless the repo's tracker already has one. Each repo keeps one convention per concern.
-2. **Setting up a project**: read [references/tooling.md](references/tooling.md) first. For dependency work, use the `kanku-dependency-management` skill.
+2. **Setting up a project**: read [references/tooling.md](references/tooling.md) first. For dependency work, use the `cannyboiz-dependency-management` skill.
 3. **Write** by the rules below, copying the shapes in the canonical example.
 4. **Done** when every rule, R1 to R19, has been checked against the change, and each difference from a rule is either fixed or follows a named repo convention. Before finishing, check the change against [references/pitfalls.md](references/pitfalls.md), the traps agents fall into most often.
 

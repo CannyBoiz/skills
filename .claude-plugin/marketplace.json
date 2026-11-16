@@ -1,0 +1,17 @@
+{
+  "name": "cannyboiz",
+  "owner": {
+    "name": "CannyBoiz"
+  },
+  "metadata": {
+    "description": "CannyBoiz's agent skills"
+  },
+  "plugins": [
+    {
+      "name": "cannyboiz",
+      "description": "CannyBoiz's conventions for server-side TypeScript and pnpm dependency management.",
+      "source": "./",
+      "skills": ["./cannyboiz-typescript-style", "./cannyboiz-dependency-management"]
+    }
+  ]
+}

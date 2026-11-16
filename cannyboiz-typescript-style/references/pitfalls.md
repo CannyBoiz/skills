@@ -8,7 +8,7 @@ Traps an agent is most likely to fall into, especially when copying examples fro
 | A route returns an outcome code with status 200 | Answer the outcome with `refuse(c, result.code)` (R10) |
 | A handler written as a separate controller function, losing its inferred param and input types | Write it inline in the route definition (R4) |
 | `createFactory()` from `hono/factory` to share the Env type, as the Hono skill advises | Pass the Env type as the generic of `new Hono<Env>()` in each route factory (R4) |
-| Installing `@hono/cli@next` with `npm install -D` because the Hono skill says to | In an existing repo, add a tool only through a migration ticket, with the repo's package manager and the prerelease pin policy (`kanku-dependency-management`); verify routes with `app.request` tests (R16) |
+| Installing `@hono/cli@next` with `npm install -D` because the Hono skill says to | In an existing repo, add a tool only through a migration ticket, with the repo's package manager and the prerelease pin policy (`cannyboiz-dependency-management`); verify routes with `app.request` tests (R16) |
 | Database calls inside a handler | Move them into the data module (R4, R5) |
 | `c.req.json<T>()` treated as validated input | Use validator middleware with a schema; a type argument checks nothing (R13) |
 | Error bodies like `{ error: "..." }` copied from an example | Problem Details with a stable `code` (R11) |
