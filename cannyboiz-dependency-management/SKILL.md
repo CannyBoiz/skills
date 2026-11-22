@@ -5,7 +5,7 @@ description: CannyBoiz's dependency management for pnpm workspaces: adding depen
 
 # CannyBoiz dependency management
 
-*Version 1 · November 2026 · split out of `cannyboiz-typescript-style` version 7*
+*Version 2 · November 2026 · split out of `cannyboiz-typescript-style` version 7*
 
 Which version of a dependency gets installed, how pnpm and its supply-chain settings are configured, and how updates are found and approved. In an existing repo, its tooling is a convention: change a tool only through a migration ticket.
 
@@ -34,7 +34,7 @@ Which version of a dependency gets installed, how pnpm and its supply-chain sett
 Two exceptions:
 
 - **A prerelease, adopted on purpose.** First run `npm view <package> dist-tags`: when `latest` already gives the version you need, the normal policy applies. Otherwise pin every package of that family to the same exact version, with no caret (for example `drizzle-orm` and `drizzle-kit`), and upgrade them together in one change. A caret on a prerelease lets one package move to a newer prerelease while its sibling stays behind.
-- **TypeScript, when a tool depends on its API.** When a tool you need can't use the latest TypeScript major yet (for example typescript-eslint, or the language tooling for Vue, Svelte, Astro or Angular), use the newest major that tool supports.
+- **TypeScript, when a tool depends on its API.** When a tool you need can't use the latest TypeScript major yet (for example typescript-eslint, the NestJS CLI's schematics, or the language tooling for Vue, Svelte, Astro or Angular), use the newest major that tool supports.
 
 ### Checking for updates
 
@@ -50,7 +50,7 @@ Never upgrade on your own. Check, report and ask.
   - peer dependency ranges the new version no longer satisfies
   - version pins outside package.json: for pnpm, `packageManager` and the Dockerfiles or CI; for Node, the Dockerfile base images and `@types/node`
   - a risk rating (low, medium or high), with one line on why
-- **Depth.** For a patch or minor update, only read: release notes and grep. For a major, Node or pnpm, also try the upgrade in a throwaway git worktree: run the repo's type-check, test and build commands, report what broke ("7 type errors in 3 files, 2 failing tests"), then delete the worktree. When the update reaches the data package, run the integration tests too, since route tests use injected fakes (`cannyboiz-typescript-style` R17) and never touch the ORM or driver. Otherwise the report says they weren't run.
+- **Depth.** For a patch or minor update, only read: release notes and grep. For a major, Node or pnpm, also try the upgrade in a throwaway git worktree: run the repo's type-check, test and build commands, report what broke ("7 type errors in 3 files, 2 failing tests"), then delete the worktree. When the update reaches the ORM or the database driver, run the integration tests too, since route tests use injected fakes (`cannyboiz-typescript-style` R17) and never touch the ORM or driver. Otherwise the report says they weren't run.
 - **Report.** End the report with an "Updates available" section. Advisories come first, each pointing at the hotfix rule. Then each major, as its own entry with its own yes/no. Then all patch and minor updates as one short entry, with one combined blast radius and one yes/no. Then ask me directly.
 - **On yes.** The upgrade is its own commit, made after the ticket's work is committed and never mixed into its diff. It goes through "Check the installed major version" (`cannyboiz-typescript-style`) first, and the type-check, tests and build must pass. If the ticket's work isn't committed yet, write the upgrade as a ticket with the AFK-ready triage label instead, carrying the blast radius.
 - **On no.** Write the declined upgrade as a ticket in the repo's issue tracker with the needs-triage label, carrying the blast radius. Never use the AFK-ready label, because an AFK agent would then upgrade without my yes. Use the ticket format of Matt Pocock's skills, which this format derives from (step 4 of "Setting up a project"): one file per ticket, with a `Status:` line from the repo's triage-label mapping. With no tracker, the report is enough. (In ez-dk-citizen this gives `.scratch/dependency-upgrades/issues/NN-<package>-<version>.md` with `Status: needs-triage`.)
