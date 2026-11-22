@@ -1,8 +1,8 @@
 # Axes, vocabulary and where the style stands
 
-*Version 8 · November 2026 · derived from my first Hono app (the ez-dk-citizen backend)*
+*Version 9 · November 2026 · derived from my first Hono app (the ez-dk-citizen backend), with a NestJS path added for opinionated, Spring-like backends*
 
-Background for `SKILL.md`: the vocabulary, the five axes TS codebases differ along, where this style sits on each, and every rule's Spring/.NET root. Read it to explain why code is shaped this way; the rules themselves live in `SKILL.md`.
+Background for `SKILL.md`: the vocabulary, the five axes TS codebases differ along, where this style sits on each, and every rule's Spring/.NET root. Read it to explain why code is shaped this way; the rules themselves live in `SKILL.md` and the path references (`hono.md`, `nestjs.md`).
 
 ## Rule labels
 
@@ -21,6 +21,9 @@ Some terms are established; others are a working vocabulary created while analyz
 | TS/JS purist | Invented here | Shorthand for a developer who writes idiomatic, mainstream TypeScript. Not someone who rejects classes or types on principle. |
 | Typical TS developer | Invented here | A generalization from common practice in Hono, Express and Fastify projects, tutorials and open source. Not survey data. |
 | KEEP / PURIST | Invented here | The rule labels above. |
+| Path | Recipe-specific | One of the style's two framework variants, Hono or NestJS, each with its own reference file. |
+| Nest default | Recipe-specific | What the NestJS docs and `nest new` produce for the project's major version; where the docs offer options, the one the skill names. The NestJS path's yardstick. |
+| NEST DEFAULT / PICK | Invented here | NestJS path labels: a rule that is the Nest default, or a rule that names one of several options the docs offer. |
 | Type complexity budget | Invented here | R18's limit on how complex types may get in feature code |
 | Outcome | Recipe-specific | The discriminated union an operation returns: `{ ok: true; value } \| { ok: false; code }` (R9). |
 | Outcome code | Recipe-specific | A `snake_case` string naming an expected failure, carried in an Outcome's `code`, e.g. `source_url_conflict`. |
@@ -96,26 +99,30 @@ A second dimension is **where tests assert**: at the HTTP boundary (status, body
 
 ## Where the style stands
 
-| Axis | Spring/.NET default | This recipe | Typical TS developer |
-|---|---|---|---|
-| 1. Code style | Classes with annotations/attributes | Factory functions + interfaces (`createDataModule`, `createAdminSourceRoutes`, `Storage`) | Plain module functions |
-| 1. Types and validation | DTO classes with validation annotations | A shared Zod contracts package | Zod, often defined per route |
-| 2. Structure | Controller → service → repository | Two layers: thin routes → a data module package; routes grouped by boundary, then resource | Feature folders, or fat handlers |
-| 3. Wiring | DI container | Manual injection from one composition root (`createApp`) | Direct imports of a shared `db` |
-| 4. Failures | Exceptions + global handler | Split by kind: Outcomes for expected failures, thrown errors for unexpected ones | Exceptions + `onError` |
-| 4. Error format | Framework Problem Details or custom error DTOs | RFC 9457 Problem Details with stable `code` and `requestId` | Ad hoc `{ error: string }` |
-| 5. Testing | Container mocks (Mockito/Moq) | Strict injected fakes asserting at the HTTP boundary, typed spies for effects a client can't see; an integration tier on real PostgreSQL | `vi.mock`, or a real test database only |
+| Axis | Spring/.NET default | Hono path | NestJS path | Typical TS developer |
+|---|---|---|---|---|
+| 1. Code style | Classes with annotations/attributes | Factory functions + interfaces (`createDataModule`, `createAdminSourceRoutes`, `Storage`) | Classes injected by class (`SourcesService`, `SourcesController`) | Plain module functions |
+| 1. Types and validation | DTO classes with validation annotations | A shared Zod contracts package | The same package, through Nest's Standard Schema support | Zod, often defined per route |
+| 2. Structure | Controller → service → repository | Two layers: thin routes → a data module package; routes grouped by boundary, then resource | Feature modules: thin controllers → services that own their queries | Feature folders, or fat handlers |
+| 3. Wiring | DI container | Manual injection from one composition root (`createApp`) | Nest's container, with `AppModule` as the composition root | Direct imports of a shared `db` |
+| 4. Failures | Exceptions + global handler | Split by kind: Outcomes for expected failures, thrown errors for unexpected ones | Exceptions with a stable code (`ProblemException`), one catch-everything filter | Exceptions + `onError` |
+| 4. Error format | Framework Problem Details or custom error DTOs | RFC 9457 Problem Details with stable `code` and `requestId` | The same | Ad hoc `{ error: string }` |
+| 5. Testing | Container mocks (Mockito/Moq) | Strict injected fakes asserting at the HTTP boundary, typed spies for effects a client can't see; an integration tier on real PostgreSQL | The same, with fakes passed to `overrideProvider` and requests sent with `app.inject()` | `vi.mock`, or a real test database only |
 
 ### Reading the table
 
-The style isn't a muddled middle between OOP and purist TypeScript. It's a third, recognized tradition: **ports and adapters written with functions**. It's close to idiomatic Go: `createAdminSourceRoutes(data)` is Go's `NewSourceHandler(store)`, and Outcomes play the role of Go's returned errors. Every piece is standard in at least one world. What keeps it readable is applying the rules consistently.
+The Hono path isn't a muddled middle between OOP and purist TypeScript. It's a third, recognized tradition: **ports and adapters written with functions**. It's close to idiomatic Go: `createAdminSourceRoutes(data)` is Go's `NewSourceHandler(store)`, and Outcomes play the role of Go's returned errors. Every piece is standard in at least one world. What keeps it readable is applying the rules consistently.
+
+The NestJS path is the other tradition, the Spring one: an opinionated framework with a container, closest to Spring Boot. It keeps the identity (contracts, Problem Details, database invariants, HTTP-boundary tests with strict fakes) and takes Nest's accent instead of plain TypeScript's, so a Nest or Spring developer reads it without learning a house style.
 
 ### What turns a middle ground into an anti-pattern
 
-1. **Ceremony without payoff.** `I`-prefixed interfaces with exactly one implementation, decorators and a DI container in a small app, abstract base classes. Java written in TypeScript.
+1. **Ceremony without payoff.** `I`-prefixed interfaces with exactly one implementation, decorators and a DI container hand-added to a small Hono app, abstract base classes. Java written in TypeScript.
 2. **Inconsistency.** The same kind of failure thrown in one module and returned in another; classes here and factories there for no reason. Readers start wondering whether the difference means something.
 
 ## Rules at a glance
+
+R1, R4, R5 and R7 to R10 in this table describe the Hono path; the NestJS path's versions follow it.
 
 | Rule | Axis | Label | Spring/.NET root | A TS developer reads it as |
 |---|---|---|---|---|
@@ -139,13 +146,27 @@ The style isn't a muddled middle between OOP and purist TypeScript. It's a third
 | R17 Strict injected fakes | Testing | KEEP | Contrasts with container mocks (Mockito/Moq) | Less common than `vi.mock` with direct imports, but easy to follow once the strict-fake helper's comment explains it |
 | R19 Security at the edge | Security | KEEP | The Spring Security filter chain and the ASP.NET Core middleware pipeline (request size limits, CORS policy, authentication middleware) | Standard Hono middleware |
 
+On the NestJS path:
+
+| Rule | NestJS path | Label | Spring root |
+|---|---|---|---|
+| R1 Providers are classes | `@Injectable()` classes injected by class | NEST DEFAULT | `@Service` beans with constructor injection |
+| R4 Thin controllers | Controllers call services; services hold the rules | NEST DEFAULT | Thin `@RestController` |
+| R5 Services own their queries | The ORM's Nest integration, injected into services | NEST DEFAULT | Spring Data repositories used by services |
+| R7 Nest's container | `AppModule` as composition root, `ConfigService` for configuration | NEST DEFAULT | The Spring container and `@ConfigurationProperties` |
+| R8–R10 Exceptions | `ProblemException` subclasses, one catch-everything filter | NEST DEFAULT | Exceptions mapped to `ProblemDetail` in `@ControllerAdvice` |
+| R14 Standard Schema validation | `@Body({ schema })` with the contract schemas | PICK | Bean Validation on DTOs |
+| R15 Serializer parses responses | `StandardSchemaSerializerInterceptor` with `@SerializeOptions({ schema })` | PICK | Jackson with response DTOs |
+| R19 Node adapter | `@nestjs/platform-node`, helmet, guards, throttler | NEST DEFAULT | The Security filter chain |
+
 The two PURIST rules share one theme: **let TypeScript's type system carry more weight than C# habits assume.** Everything about structure, boundaries and testing is identity worth keeping.
 
 ## Maintaining this skill
 
 - When I break a rule on purpose, I note why next to the rule. When a rule changes, I bump the version at the top of this file.
-- Test changes with realistic prompts, then check each result against R1 to R19. Run each prompt where its feature doesn't exist yet; ez-dk-citizen already has the first two:
+- Test changes with realistic prompts, then check each result against R1 to R19. Run each prompt on a Hono repo and on a NestJS repo, where its feature doesn't exist yet; ez-dk-citizen already has the first two:
   - "Add a route to delete a Draft Lesson, returning 409 if it isn't a Draft."
   - "Add a data module operation that renames a Source, with not-found and URL-conflict cases."
   - "Here's an Express handler from a tutorial; rewrite it in my style."
+  - "Start a new backend for a lesson-planning app." (Checks the Hono-or-NestJS question and its recommendation.)
 - The recipe should describe how I actually write TypeScript, not how I once planned to.
