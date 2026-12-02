@@ -19,3 +19,19 @@ _Avoid_: install, enable
 **Nest default**:
 What the official NestJS documentation and `nest new` produce for the project's major version. Where the documentation offers several options, it is the one this skill names.
 _Avoid_: Modern Nest, Nest purist, Nest standard
+
+**Model seam**:
+A seam whose output comes from a trained model or an LLM, so no oracle gives one right answer on every run. It gets eval-first instead of TDD.
+_Avoid_: probabilistic seam, nondeterministic code
+
+**Eval-first**:
+CannyBoiz's way of building a model seam: its bar and a frozen eval set are agreed before any model or prompt exists, and it ships only by beating simpler alternatives on them.
+_Avoid_: EDD, eval-driven development
+
+**Baseline**:
+A simpler alternative to the model at a model seam, scored on the same eval set. The baselines, ordered from the simplest, form the baseline ladder. The last score on the main branch is never called a baseline.
+_Avoid_: rung
+
+**Eval spec**:
+The agreement on a model seam's job, metric, bar and margin, made before building it. It is not the spec `/to-spec` writes, though that spec can carry it.
+_Avoid_: spec (on its own), SPEC
