@@ -125,7 +125,7 @@ Prefer, in this order:
 #### R6 · A probabilistic score is a distribution
 
 - Run a nondeterministic system several times per case (at least 3) and report the mean and the spread. Where the job needs it, report pass@k (succeeds at least once in k tries) or pass^k (succeeds every time in k tries).
-- Report a trained model's score across cross-validation folds or with a confidence interval, not as one number.
+- Report a trained model's held-out score with a confidence interval, not as one number. The spread across cross-validation folds is a dev-set score and never counts against the bar (R3).
 - A difference smaller than the spread is not a win.
 - Record the pinned versions, temperature and seeds with every result.
 
@@ -185,7 +185,7 @@ For each seam in the ticket or spec, ask: does its output come from a trained mo
 `/implement` and `/implement-spec` build agreed work. The [opt-in](#agentsmd-opt-in) has `/to-spec` agree each model seam's eval spec next to the test seams, and `/to-tickets` copy it into every ticket that touches the seam. Its "why a model" line settles R1.
 
 - **Eval spec in the ticket or spec**: your first commit at the seam writes it to `evals/<feature>/SPEC.md`, and from then on that file is the source of truth. Run steps 4 to 8, and list the eval cases you wrote in the report for review.
-- **No eval spec, interactive session**: propose the job, metric, bar and margin, each with a one-line reason, and wait for the user to confirm them, the way `tdd` confirms a seam.
+- **No eval spec, interactive session**: propose the job, why a model, metric, bar and margin, each with a one-line reason, and wait for the user to confirm them, the way `tdd` confirms a seam. Then write the confirmed eval spec to `evals/<feature>/SPEC.md` and run steps 4 to 8.
 - **No eval spec, background subagent** (such as `/implement-spec`'s implementers): build the code seams with `tdd`, stop at the model seam, and end the run with a proposed eval spec.
 - **R7 picks a baseline over the candidate**: ship the baseline, since the bar and margin were agreed for exactly this. Open the report with the decision and both held-out scores.
 - **No candidate clears the bar after 3 versions**: stop, commit `RESULTS.md` with every version, and report. More data, a narrower scope or no model yet (R7) is the user's call.
@@ -245,13 +245,13 @@ status: full | spike
 ```markdown
 # Results: <feature>, eval set <version>
 
-| System | Held-out score (mean ± spread) | Cost / call | p95 latency | Notes |
-|---|---|---|---|---|
-| Baseline 1 · trivial | | | | |
-| Baseline 2 · rules | | | | |
-| Baseline 3 · simple | | | | |
-| Baseline 4 · cheaper | | | | |
-| Candidate | | | | |
+| System | Held-out score (mean ± spread) | Cost / call | p95 latency | Pinned (model@version, prompt, temperature, seed) | Notes |
+|---|---|---|---|---|---|
+| Baseline 1 · trivial | | | | | |
+| Baseline 2 · rules | | | | | |
+| Baseline 3 · simple | | | | | |
+| Baseline 4 · cheaper | | | | | |
+| Candidate | | | | | |
 
 - **Bar** <value>: cleared yes | no
 - **Margin** <value>: met yes | no
