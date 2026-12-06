@@ -1,6 +1,6 @@
 # skills
 
-CannyBoiz's agent skills, `cannyboiz-typescript-style` and `cannyboiz-dependency-management`, shipped together as the `cannyboiz` Claude Code plugin.
+CannyBoiz's agent skills, `cannyboiz-typescript-style`, `cannyboiz-dependency-management` and `cannyboiz-eval-first`, shipped together as the `cannyboiz` Claude Code plugin.
 
 ## Install
 
@@ -8,7 +8,7 @@ CannyBoiz's agent skills, `cannyboiz-typescript-style` and `cannyboiz-dependency
 claude plugin install cannyboiz --marketplace git@github.com:CannyBoiz/skills.git
 ```
 
-This installs at user scope, so both skills load in every repo on the machine. The repo is private, so the SSH URL needs a GitHub key with access to it.
+This installs at user scope, so all three skills load in every repo on the machine. The repo is private, so the SSH URL needs a GitHub key with access to it.
 
 ## Update
 
