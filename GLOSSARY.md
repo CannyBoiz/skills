@@ -20,6 +20,10 @@ _Avoid_: install, enable
 What the official NestJS documentation and `nest new` produce for the project's major version. Where the documentation offers several options, it is the one this skill names.
 _Avoid_: Modern Nest, Nest purist, Nest standard
 
+**Python purist**:
+A developer who writes idiomatic, mainstream Python, by PEP 8 and the FastAPI, Pydantic and pytest docs. `cannyboiz-python-style` follows the Python purist wherever a TypeScript rule conflicts with it (ADR 0004).
+_Avoid_: Pythonic, typical Python
+
 **Model seam**:
 A seam whose output comes from a trained model or an LLM, so no oracle gives one right answer on every run. It gets eval-first instead of TDD.
 _Avoid_: probabilistic seam, nondeterministic code
