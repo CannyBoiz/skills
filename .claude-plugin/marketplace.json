@@ -9,9 +9,14 @@
   "plugins": [
     {
       "name": "cannyboiz",
-      "description": "CannyBoiz's conventions for server-side TypeScript, pnpm dependency management, and eval-first ML and LLM features.",
+      "description": "CannyBoiz's conventions for server-side TypeScript and Python, pnpm dependency management, and eval-first ML and LLM features.",
       "source": "./",
-      "skills": ["./cannyboiz-typescript-style", "./cannyboiz-dependency-management", "./cannyboiz-eval-first"]
+      "skills": [
+        "./cannyboiz-typescript-style",
+        "./cannyboiz-python-style",
+        "./cannyboiz-dependency-management",
+        "./cannyboiz-eval-first"
+      ]
     }
   ]
 }

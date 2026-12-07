@@ -1,0 +1,88 @@
+[project]
+name = "sources-api"
+description = "The canonical example of cannyboiz-python-style, which example.md is copied from."
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = [
+    "alembic>=1.20.1",
+    "fastapi[standard]>=0.165.0",
+    "psycopg[binary]>=3.3.9",
+    "pydantic-settings>=2.16.3",
+    "sqlalchemy[asyncio]>=2.1.9",
+]
+
+[tool.uv]
+exclude-newer = "1 day"
+package = true
+
+[build-system]
+requires = ["uv_build>=0.11,<0.12"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "import-linter>=2.17",
+    "pyright>=1.1.414",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+    "testcontainers[postgres]>=4.15.0",
+]
+
+[tool.fastapi]
+entrypoint = "sources_api.main:app"
+
+[tool.ruff]
+extend-exclude = ["migrations/versions"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "N", "UP", "B", "SIM", "RUF", "ASYNC", "PT", "FAST", "ANN", "DTZ", "T20"]
+
+[tool.pyright]
+include = ["src", "tests"]
+typeCheckingMode = "strict"
+
+[tool.pytest]
+addopts = ["-m", "not integration", "--strict-markers"]
+markers = ["integration: needs real PostgreSQL"]
+filterwarnings = ["error"]
+
+[tool.importlinter]
+root_package = "sources_api"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Layers"
+type = "layers"
+layers = [
+    "sources_api.openapi",
+    "sources_api.main",
+    "sources_api.web",
+    "sources_api.data",
+    "sources_api.contracts | sources_api.problems | sources_api.settings",
+]
+
+[[tool.importlinter.contracts]]
+name = "Only the data package reaches the database"
+type = "forbidden"
+source_modules = [
+    "sources_api.openapi",
+    "sources_api.main",
+    "sources_api.web",
+    "sources_api.contracts",
+    "sources_api.problems",
+    "sources_api.settings",
+]
+forbidden_modules = ["sqlalchemy", "psycopg"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "Contracts, problems and data stay framework-free"
+type = "forbidden"
+source_modules = [
+    "sources_api.contracts",
+    "sources_api.problems",
+    "sources_api.settings",
+    "sources_api.data",
+]
+forbidden_modules = ["fastapi", "starlette"]
+allow_indirect_imports = true
