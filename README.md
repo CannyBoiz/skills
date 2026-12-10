@@ -17,7 +17,17 @@ claude plugin marketplace update cannyboiz
 claude plugin update cannyboiz@cannyboiz
 ```
 
-Restart Claude Code to apply. Every push to `main` is a release; add a release step before anyone else installs.
+Restart Claude Code to apply.
+
+## Releases
+
+The plugin's version is the `version` in its entry in `.claude-plugin/marketplace.json`. Claude Code updates an installed plugin only when that version changes, so a push to `main` reaches nobody until the version is bumped. Bump it by the biggest change to any skill since the last release:
+
+- **major**: a skill's major bump, or a skill removed or renamed, since a repo's opt-in names the skill
+- **minor**: a skill's minor bump, or a new skill
+- **patch**: only skill patches, or fixes outside the skills
+
+Then publish a GitHub release tagged `v<version>` on `main`, with each skill's version in its notes.
 
 ## Examples
 
