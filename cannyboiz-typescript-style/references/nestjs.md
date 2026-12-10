@@ -258,7 +258,7 @@ A typed stub, injected the same way: `vi.fn<SourcesService["createSource"]>().mo
 ```ts
 // src/configure-app.ts
 // main.ts and the tests both call this, so tests run the same middleware as production.
-export function configureApp(app: NestNodeApplication) {
+export function configureApp(app: NestNodeApplication): NestNodeApplication {
   app.use(helmet());
   app.use(requestId);
   app.enableShutdownHooks();
@@ -309,6 +309,7 @@ Read with [tooling.md](tooling.md) when setting up a project. Start from `nest n
 | Problem | Solution |
 |---|---|
 | `@Body({ schema: x }) input: Y`, with `Y` from another schema | Annotate with the type derived from the same schema; the compiler can't check it (R14) |
+| `@Body({ schema })` or `@Param({ schema })` whose schema import is `undefined`, for example from a stale build of the contracts package | `StandardSchemaValidationPipe` skips a missing schema without an error, so nothing is validated. Build the contracts package before running or testing the app ([tooling.md](tooling.md)), and give each route a 400 test that asserts the service was never called (R16) |
 | A handler that returns a body with no `@SerializeOptions({ schema })` | Name the response schema on every handler that returns a body (R15) |
 | A DTO class or entity that `nest g resource` generated, kept as the API's type | Replace it with the contract schemas (R13, R14) |
 | A provider class imported with `import type` | Import it as a value. With `import type`, the constructor's metadata loses the class, and Nest can't resolve the dependency (R1) |

@@ -1,7 +1,5 @@
 # Axes, vocabulary and where the style stands
 
-*Version 9 · November 2026 · derived from my first Hono app (the ez-dk-citizen backend), with a NestJS path added for opinionated, Spring-like backends*
-
 Background for `SKILL.md`: the vocabulary, the five axes TS codebases differ along, where this style sits on each, and every rule's Spring/.NET root. Read it to explain why code is shaped this way; the rules themselves live in `SKILL.md` and the path references (`hono.md`, `nestjs.md`).
 
 ## Rule labels
@@ -163,7 +161,7 @@ The two PURIST rules share one theme: **let TypeScript's type system carry more 
 
 ## Maintaining this skill
 
-- When I break a rule on purpose, I note why next to the rule. When a rule changes, I bump the version at the top of this file.
+- When I break a rule on purpose, I note why next to the rule. When the skill changes, I bump its version (major.minor.patch) at the top of `SKILL.md`: the major when a rule changes so that existing code would need a migration ticket, the minor for a new rule or guidance, and the patch for fixes that change no rule.
 - Test changes with realistic prompts, then check each result against R1 to R19. Run each prompt on a Hono repo and on a NestJS repo, where its feature doesn't exist yet; ez-dk-citizen already has the first two:
   - "Add a route to delete a Draft Lesson, returning 409 if it isn't a Draft."
   - "Add a data module operation that renames a Source, with not-found and URL-conflict cases."
