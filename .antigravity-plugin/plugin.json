@@ -1,0 +1,26 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "cannyboiz",
+  "displayName": "CannyBoiz",
+  "version": "1.0.0",
+  "description": "CannyBoiz's conventions for server-side TypeScript and Python, pnpm dependency management, and eval-first ML and LLM features.",
+  "skills": [
+    "./cannyboiz-typescript-style",
+    "./cannyboiz-python-style",
+    "./cannyboiz-dependency-management",
+    "./cannyboiz-eval-first"
+  ],
+  "author": {
+    "name": "CannyBoiz"
+  },
+  "repository": "https://github.com/CannyBoiz/skills",
+  "keywords": [
+    "typescript",
+    "python",
+    "fastapi",
+    "hono",
+    "nestjs",
+    "pnpm",
+    "evals"
+  ]
+}

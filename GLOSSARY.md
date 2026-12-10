@@ -9,7 +9,7 @@ The owner whose conventions these skills encode, and the name every skill, plugi
 _Avoid_: Kanku
 
 **Install**:
-A skill being present on a machine, so Claude can load it in any repo there. A machine installs; a repo never does.
+A skill being present on a machine, so Claude Code or Antigravity can load it in any repo there. A machine installs; a repo never does.
 _Avoid_: global installation, opt-in
 
 **Opt-in**:
