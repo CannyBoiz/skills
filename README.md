@@ -4,6 +4,8 @@ CannyBoiz's agent skills, `cannyboiz-typescript-style`, `cannyboiz-python-style`
 
 ## Install
 
+`cannyboiz-eval-first` also needs [mattpocock/skills](https://github.com/mattpocock/skills), since it takes over from his `/implement` and `tdd` at model seams. [kanku-wsl-setup](https://github.com/CannyBoiz/kanku-wsl-setup#agent-skills) covers installing it and the other open-source skills used alongside these.
+
 ### Claude Code
 
 ```sh
@@ -41,11 +43,7 @@ Re-running `install` replaces the existing installation. Run `/skills reload` or
 
 ## Releases
 
-The plugin's version is the `version` in its entry in `.claude-plugin/marketplace.json`, and the same number in `.antigravity-plugin/plugin.json`: bump both together. Claude Code updates an installed plugin only when that version changes, so a push to `main` reaches nobody until the version is bumped. Bump it by the biggest change to any skill since the last release:
-
-- **major**: a skill's major bump, or a skill removed or renamed, since a repo's opt-in names the skill
-- **minor**: a skill's minor bump, or a new skill
-- **patch**: only skill patches, or fixes outside the skills
+The plugin's version is the `version` in its entry in `.claude-plugin/marketplace.json`, and the same number in `.antigravity-plugin/plugin.json`: bump both together. Claude Code updates an installed plugin only when that version changes, so a push to `main` reaches nobody until the version is bumped.
 
 Then publish a GitHub release tagged `v<version>` on `main`, with each skill's version in its notes.
 
