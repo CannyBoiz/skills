@@ -1,9 +1,11 @@
 ---
 name: cannyboiz-typescript-style
-description: CannyBoiz's style for server-side TypeScript on Hono or NestJS: Zod contracts with no casts, RFC 9457 Problem Details with stable codes, invariants enforced by the database, security at the edge, and HTTP-boundary tests with strict injected fakes. Use when the repo's AGENTS.md or CLAUDE.md names cannyboiz-typescript-style, when starting a new TypeScript backend, or when the user asks for their style.
+description: "CannyBoiz's style for server-side TypeScript on Hono or NestJS: Zod contracts with no casts, RFC 9457 Problem Details with stable codes, invariants enforced by the database, security at the edge, and HTTP-boundary tests with strict injected fakes. Use when the repo's AGENTS.md or CLAUDE.md names cannyboiz-typescript-style, when starting a new TypeScript backend, or when the user asks for their style."
 ---
 
 # CannyBoiz TypeScript style
+
+*Version 9.1.0 · December 2026 · derived from my first Hono app (the ez-dk-citizen backend), with a NestJS path added for opinionated, Spring-like backends*
 
 The Spring/.NET discipline of explicit boundaries, explicit dependencies and stable contracts, in TypeScript that a developer of the chosen framework reads without friction. The style has two paths, one per framework:
 
@@ -43,7 +45,7 @@ The skill covers server-side TypeScript and the workspace packages it uses: rout
 - Express a fixed set of values as a Zod enum, a string literal union or an `as const` array, never as an `enum`, and leave out `namespace`. Constructor parameter properties follow the path's R1.
 - Keep data as plain objects typed by schemas, with no DTO classes and no getters or setters.
 - Type a value that isn't checked yet as `unknown`, never `any`, and narrow it by parsing.
-- Annotate the public surface (exported functions, module interfaces, public methods); let TypeScript infer locals and internal return types.
+- Annotate the public surface (exported functions, module interfaces, public methods); let TypeScript infer locals and internal return types. Leave an exported function's return type off where an annotation would widen what it infers: a function returning a Hono app or route group (R4), the Outcome helpers `ok` and `fail` (R9), and helpers that carry a library's generics (R18).
 - Share code through functions, not abstract base classes. The NestJS path's exceptions (R9) are the one class hierarchy.
 
 **Why.** These habits make TS read as "Java in TypeScript". `enum` and `namespace` are also non-erasable syntax: the frontend's `erasableSyntaxOnly` rejects them in the shared contracts package, and on the Hono path Node's type stripping rejects them everywhere.
@@ -147,7 +149,7 @@ Keep feature code at levels 1 and 2. Level 3 means a type you write yourself; co
 
 #### R16 · Test each thing where it lives (KEEP) *(continues in the path reference)*
 
-1. **Behaviour, through HTTP.** Route tests send requests to the app in process and assert what a client sees: status, Problem Details `code`, body, headers, and persisted effects observed through later requests. Run two tiers: a default tier with injected fakes and no Docker, and an integration tier on real PostgreSQL.
+1. **Behaviour, through HTTP.** Route tests send requests to the app in process and assert what a client sees: status, Problem Details `code`, body, headers, and persisted effects observed through later requests. Each route gets a test for every failure code it can answer, sent to that route: a 404 tested on a neighbouring route doesn't cover a new one. Run two tiers: a default tier with injected fakes and no Docker, and an integration tier on real PostgreSQL.
 2. **The schema, where it's defined.** Write rows directly and assert that PostgreSQL accepts or rejects them: constraints, cascades and migrations.
 3. **Faults HTTP can't cause, through the database handle.** Inject a forced rollback or a held lock.
 

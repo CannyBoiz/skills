@@ -1,6 +1,6 @@
 ---
 name: cannyboiz-python-style
-description: CannyBoiz's style for server-side Python backends on FastAPI that aren't ML or AI work: Pydantic contracts with no casts, RFC 9457 Problem Details with stable codes, invariants enforced by the database, and HTTP-boundary tests with strict injected fakes, written the way a Python purist writes Python. Use when the repo's AGENTS.md or CLAUDE.md names cannyboiz-python-style, when starting a new Python backend, or when the user asks for their style in Python.
+description: "CannyBoiz's style for server-side Python backends on FastAPI that aren't ML or AI work: Pydantic contracts with no casts, RFC 9457 Problem Details with stable codes, invariants enforced by the database, and HTTP-boundary tests with strict injected fakes, written the way a Python purist writes Python. Use when the repo's AGENTS.md or CLAUDE.md names cannyboiz-python-style, when starting a new Python backend, or when the user asks for their style in Python."
 ---
 
 # CannyBoiz Python style

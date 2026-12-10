@@ -77,8 +77,10 @@ Every factory receives what it needs as parameters. One function, `createApp(con
 // Returns the data module too, so the caller can close its pool on shutdown.
 export function createApp(config: BackendConfig) {
   const data = createDataModule(config.databaseUrl, config.databaseTimeoutMs);
-  const storage = createS3Storage({ region: config.awsRegion, bucket: config.s3Bucket });
-  const app = createBackendApp(() => data.checkReadiness(), { data, storage });
+  const app = createBackendApp(() => data.checkReadiness(), {
+    adminApiToken: config.adminApiToken,
+    data,
+  });
   return { app, data };
 }
 ```
@@ -180,6 +182,10 @@ export function validateRequest<
     // return Problem Details when validation fails
   });
 }
+
+export function validateJson<Schema extends ZodType>(schema: Schema) {
+  return validateRequest("json", schema);
+}
 ```
 
 #### R15 · The data module parses its results (KEEP)
@@ -188,7 +194,7 @@ Results leaving the data module are mapped to the contract shape and parsed with
 
 #### R18 · Type tests, the Hono half (KEEP)
 
-`validateRequest` and `refuseWith` are the path's level-3 helpers. A type test for one:
+`validateRequest` and `validateJson` pass `sValidator`'s generics through, so they get a type test. `refuseWith` only composes built-in utility types (R10) and needs none. A type test for `validateJson`:
 
 ```ts
 // apps/backend/src/middleware/validation.test-d.ts
@@ -222,10 +228,14 @@ Tests build the app through the same factory as production and pass fakes in.
 ```ts
 // Every operation rejects unless the test overrides it, so a route that calls
 // something the test didn't expect fails loudly instead of returning undefined.
+// `then` and symbols stay undefined, so awaiting or inspecting the fake calls nothing.
 export function createTestDataModule(overrides: Partial<DataModule>): DataModule {
   return new Proxy(overrides as DataModule, {
     get: (target, name) =>
-      Reflect.get(target, name) ?? (() => Promise.reject(new Error("not used"))),
+      Reflect.get(target, name) ??
+      (name === "then" || typeof name === "symbol"
+        ? undefined
+        : () => Promise.reject(new Error(`${name} not used`))),
   });
 }
 ```
@@ -403,7 +413,7 @@ export function createAdminSourceRoutes(data: DataModule) {
 
 ### Wiring (R7)
 
-`createApp` under R7 creates the data module and storage once and passes them into `createBackendApp`, which passes them into each route factory.
+`createApp` under R7 creates the data module once and passes it, with the admin token, into `createBackendApp`, which passes them into each route factory. Another I/O client, such as R1's Storage, is created there too and passed down the same way.
 
 ### Test (R16, R17)
 

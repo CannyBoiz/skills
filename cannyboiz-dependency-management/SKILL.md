@@ -1,11 +1,11 @@
 ---
 name: cannyboiz-dependency-management
-description: CannyBoiz's dependency management for pnpm workspaces: adding dependencies at the latest stable release behind pnpm's release-age gate, supply-chain settings in pnpm-workspace.yaml, pinning pnpm without Corepack, an update check with a blast-radius report at the end of every ticket, and choosing an update bot. Use when adding, upgrading or removing a dependency, fixing a failing install, changing pnpm settings, setting up dependency updates, or when AGENTS.md says to run the update check.
+description: "CannyBoiz's dependency management for pnpm workspaces: adding dependencies at the latest stable release behind pnpm's release-age gate, supply-chain settings in pnpm-workspace.yaml, pinning pnpm without Corepack, an update check with a blast-radius report at the end of every ticket, and choosing an update bot. Use in a pnpm repo when adding, upgrading or removing a dependency, fixing a failing install, changing pnpm settings, setting up dependency updates, or when AGENTS.md says to run this skill's update check. Not for Python or uv repos: cannyboiz-python-style covers their dependencies and update check."
 ---
 
 # CannyBoiz dependency management
 
-*Version 2 · November 2026 · split out of `cannyboiz-typescript-style` version 7*
+*Version 2.1.0 · December 2026 · split out of `cannyboiz-typescript-style` version 7.0.0*
 
 Which version of a dependency gets installed, how pnpm and its supply-chain settings are configured, and how updates are found and approved. In an existing repo, its tooling is a convention: change a tool only through a migration ticket.
 
@@ -52,8 +52,8 @@ Never upgrade on your own. Check, report and ask.
   - a risk rating (low, medium or high), with one line on why
 - **Depth.** For a patch or minor update, only read: release notes and grep. For a major, Node or pnpm, also try the upgrade in a throwaway git worktree: run the repo's type-check, test and build commands, report what broke ("7 type errors in 3 files, 2 failing tests"), then delete the worktree. When the update reaches the ORM or the database driver, run the integration tests too, since route tests use injected fakes (`cannyboiz-typescript-style` R17) and never touch the ORM or driver. Otherwise the report says they weren't run.
 - **Report.** End the report with an "Updates available" section. Advisories come first, each pointing at the hotfix rule. Then each major, as its own entry with its own yes/no. Then all patch and minor updates as one short entry, with one combined blast radius and one yes/no. Then ask me directly.
-- **On yes.** The upgrade is its own commit, made after the ticket's work is committed and never mixed into its diff. It goes through "Check the installed major version" (`cannyboiz-typescript-style`) first, and the type-check, tests and build must pass. If the ticket's work isn't committed yet, write the upgrade as a ticket with the AFK-ready triage label instead, carrying the blast radius.
-- **On no.** Write the declined upgrade as a ticket in the repo's issue tracker with the needs-triage label, carrying the blast radius. Never use the AFK-ready label, because an AFK agent would then upgrade without my yes. Use the ticket format of Matt Pocock's skills, which this format derives from (step 4 of "Setting up a project"): one file per ticket, with a `Status:` line from the repo's triage-label mapping. With no tracker, the report is enough. (In ez-dk-citizen this gives `.scratch/dependency-upgrades/issues/NN-<package>-<version>.md` with `Status: needs-triage`.)
+- **On yes.** The upgrade is its own commit, made after the ticket's work is committed and never mixed into its diff. Code the upgrade forces you to change follows the release notes and docs of the version now installed, not memory or a newer major's docs, and the type-check, tests and build must pass. If the ticket's work isn't committed yet, write the upgrade as a ticket with the AFK-ready triage label instead, carrying the blast radius.
+- **On no.** Write the declined upgrade as a ticket, carrying the blast radius, in the issue tracker that the `## Agent skills` section of `AGENTS.md` names (step 4 of "Setting up a project"), with the needs-triage label from its triage-label mapping. Never use the AFK-ready label, because an AFK agent would then upgrade without my yes. On GitHub that's an issue carrying that label. A local-markdown tracker takes one file per ticket with a `Status:` line instead, such as `.scratch/dependency-upgrades/issues/NN-<package>-<version>.md` with `Status: needs-triage`. With no tracker, the report is enough.
 - **Already ticketed, or in a bot PR.** Later checks list an update that already has a ticket or an open bot PR ("Choosing an update bot") as one line with its link. When it's picked up, work out or refresh its blast radius first.
 
 ## Defaults
@@ -106,7 +106,7 @@ The bot opens version-update PRs only when the repo has CI that runs the type-ch
 - **Dependabot**: a GitHub repo that needs nothing beyond the criteria. It's built in: alerts are a repo setting, and the config lives in `.github/dependabot.yml`.
 - **Renovate**: repos on other hosts (GitLab, Bitbucket, Azure DevOps, self-hosted), and repos that need a dashboard issue holding every PR until I tick it (`dependencyDashboardApproval`), or updates to versions in files it doesn't parse on its own, such as `npm install --global pnpm@<version>` in a Dockerfile.
 
-Neither bot reads pnpm's `minimumReleaseAge`, so set its own cooldown: Dependabot's `cooldown` (3 days by default) or Renovate's `minimumReleaseAge` (off by default). Dependabot alerts, and Renovate's alerts on GitHub, come from GitHub's dependency graph, which reads `pnpm-lock.yaml` only as one YAML document; `pmOnFail: ignore` in the `pnpm-workspace.yaml` snippet keeps it that way.
+Neither bot reads pnpm's `minimumReleaseAge`, so set its own cooldown: Dependabot's `cooldown` (3 days by default) or Renovate's `minimumReleaseAge` (off by default). Dependabot's cooldown covers version updates only. Its security updates, the PRs it opens to fix an alert, ignore it and can propose a release younger than `minimumReleaseAge`, which then fails to install. Leave security updates off and keep the alerts: a fix that can't wait follows the hotfix rule ("Version policy"). Dependabot alerts, and Renovate's alerts on GitHub, come from GitHub's dependency graph, which reads `pnpm-lock.yaml` only as one YAML document; `pmOnFail: ignore` in the `pnpm-workspace.yaml` snippet keeps it that way.
 
 ## Pitfalls
 
@@ -118,7 +118,7 @@ Neither bot reads pnpm's `minimumReleaseAge`, so set its own cooldown: Dependabo
 
 ## Maintaining this skill
 
-- When a rule changes, I bump the version at the top of this file.
+- When the skill changes, I bump its version (major.minor.patch) at the top of this file: the major when a rule changes so that existing code would need a migration ticket, the minor for a new rule or guidance, and the patch for fixes that change no rule.
 - Test changes with realistic prompts. Each result ends with an "Updates available" section, or says why the update check didn't run:
   - "Add date-fns to the data package."
   - "`pnpm install` fails because a release is younger than `minimumReleaseAge`; fix it."

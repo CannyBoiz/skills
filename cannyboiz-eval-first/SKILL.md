@@ -1,11 +1,11 @@
 ---
 name: cannyboiz-eval-first
-description: CannyBoiz's rule for ML models and LLM-wrapped features: justify the model, define the success bar and a frozen eval set before writing model or prompt code, beat a ladder of simpler baselines, and gate every change on the evals in CI. Use when building or changing a trained model, a prompt, a RAG pipeline, an agent or any feature whose output comes from an ML model or LLM, when /implement or /implement-spec reaches a model seam, when the repo's AGENTS.md or CLAUDE.md names cannyboiz-eval-first, or when the user asks whether their model or AI feature actually works.
+description: "CannyBoiz's rule for ML models and LLM-wrapped features: justify the model, define the success bar and a frozen eval set before writing model or prompt code, beat a ladder of simpler baselines, and gate every change on the evals in CI. Use when building or changing a trained model, a prompt, a RAG pipeline, an agent or any feature whose output comes from an ML model or LLM, when /implement or /implement-spec reaches a model seam, when the repo's AGENTS.md or CLAUDE.md names cannyboiz-eval-first, or when the user asks whether their model or AI feature actually works."
 ---
 
 # CannyBoiz eval-first
 
-*Version 1 · December 2026*
+*Version 1.0.0 · December 2026*
 
 > I define success and a baseline before I build. The model has to clear the bar, beat the simpler alternative, and keep passing the same evals in CI.
 

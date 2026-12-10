@@ -10,6 +10,7 @@
     {
       "name": "cannyboiz",
       "description": "CannyBoiz's conventions for server-side TypeScript and Python, pnpm dependency management, and eval-first ML and LLM features.",
+      "version": "1.0.0",
       "source": "./",
       "skills": [
         "./cannyboiz-typescript-style",
